@@ -1,0 +1,8 @@
+<aside class="hero">
+    <div class="brand"><span class="logo">EP</span><span>Employee Portal</span></div>
+    <div>
+        <h2>Your team,<br>in one place.</h2>
+        <p>Register once, sign in, and find every colleague by name, city or state.</p>
+    </div>
+    <small>Spring &middot; Hibernate &middot; JDBC &middot; MySQL</small>
+</aside>

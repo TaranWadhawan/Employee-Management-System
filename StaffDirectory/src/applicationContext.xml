@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:tx="http://www.springframework.org/schema/tx"
+       xsi:schemaLocation="
+         http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+         http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd
+         http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx.xsd">
+
+    <!-- db.properties; a -Ddb.password=... JVM argument overrides the file -->
+    <context:property-placeholder location="classpath:db.properties" system-properties-mode="OVERRIDE"/>
+
+    <context:component-scan base-package="com.company.portal.dao,com.company.portal.service"/>
+
+    <!-- JDBC connection pool -->
+    <bean id="dataSource" class="com.company.portal.config.DataSourceFactory"
+          factory-method="create" destroy-method="close">
+        <constructor-arg value="${db.host}"/>
+        <constructor-arg value="${db.port}"/>
+        <constructor-arg value="${db.name}"/>
+        <constructor-arg value="${db.username}"/>
+        <constructor-arg value="${db.password}"/>
+    </bean>
+
+    <!-- Hibernate -->
+    <bean id="sessionFactory"
+          class="org.springframework.orm.hibernate3.annotation.AnnotationSessionFactoryBean">
+        <property name="dataSource" ref="dataSource"/>
+        <property name="annotatedClasses">
+            <list>
+                <value>com.company.portal.model.User</value>
+            </list>
+        </property>
+        <property name="hibernateProperties">
+            <props>
+                <prop key="hibernate.dialect">org.hibernate.dialect.MySQL5InnoDBDialect</prop>
+                <!-- creates the table on first start -->
+                <prop key="hibernate.hbm2ddl.auto">update</prop>
+                <prop key="hibernate.show_sql">false</prop>
+            </props>
+        </property>
+    </bean>
+
+    <!-- Spring-managed transactions -->
+    <bean id="transactionManager" class="org.springframework.orm.hibernate3.HibernateTransactionManager">
+        <property name="sessionFactory" ref="sessionFactory"/>
+    </bean>
+    <tx:annotation-driven transaction-manager="transactionManager"/>
+
+    <!-- turns database errors into Spring's DataAccessException types -->
+    <bean class="org.springframework.dao.annotation.PersistenceExceptionTranslationPostProcessor"/>
+</beans>
